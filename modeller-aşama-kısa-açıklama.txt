@@ -1,0 +1,14 @@
+1. Toplama → Scrapling: site tasarımı değişince selektörler kendini onarır (adaptif) + stealth ile bot engellerini aşar.
+2. Dil filtresi → lingua: kısa yorumlarda isabetli, bg↔rus / ro↔ital karışmasını ayırır. Sadece bg/ro tutulur.
+3. Duygu (olumlu/olumsuz/nötr) → XLM-RoBERTa: çok dilli, hazır 3 sınıf, eğitim gerektirmez.
+4. Olumsuzun sebebi → mDeBERTa zero-shot: etiketli veri olmadan yorumu kategoriye atar (personel, altyapı, konum...), her kategoriyi yönetici karar alanına bağlar.
+5. Karar destek → Streamlit + Plotly: saf Python ile panel; "olumsuzluk hangi alandan geliyor" + otomatik öneri özeti.
+Kısaca: Scrapling → lingua → XLM-RoBERTa → mDeBERTa → Streamlit.
+
+Scrapling — Bir Python web scraping (veri kazıma) kütüphanesi. Model değil, bir araç. Web sayfalarındaki veriyi (yorumları) çekmek için kullanılır. "Adaptif" olması, sayfa yapısı değişince kodun bozulmamasını sağlar.
+lingua — Bir dil tespit kütüphanesi. Yine model değil, hazır bir araç. Bir metnin hangi dilde yazıldığını olasılıkla tahmin eder. Arka planda istatistiksel n-gram yöntemi kullanır, yapay sinir ağı değildir.
+XLM-RoBERTa — Burada işler değişiyor: bu bir dil modeli. Ama dikkat, ChatGPT gibi metin üreten bir LLM değil. Bu bir encoder modeldir — metni "anlar", üzerine etiket yapıştırır, ama yeni metin yazmaz. RoBERTa'nın çok dilli (100+ dil) versiyonudur ("XLM" = cross-lingual). Biz onun duygu sınıflandırması için eğitilmiş halini kullanıyoruz: metni okur, "olumlu/olumsuz/nötr" der. Kategorisi: transformer tabanlı, önceden eğitilmiş sınıflandırma modeli.
+mDeBERTa — O da bir encoder dil modeli, XLM-RoBERTa ile aynı aileden ("m" = multilingual, çok dilli). Farkı, biz onu zero-shot kipinde kullanıyoruz: yani "personel, temizlik, konum..." gibi kategorileri ona hiç örnek göstermeden veriyoruz, o da yorumu bunlara yerleştiriyor. Bu yüzden etiketli eğitim verisi hazırlamana gerek kalmıyor.
+Streamlit — Model değil; Python'la web arayüzü/panel yapmanı sağlayan bir kütüphane. Sonuçları grafik ve tabloyla yöneticiye gösteren paneli bununla kuruyoruz. (Plotly de grafikleri çizen yardımcı kütüphane.)
+Toparlarsak üç grup var: araçlar (Scrapling, lingua, Streamlit, Plotly), anlama modelleri (XLM-RoBERTa, mDeBERTa — encoder, üretmez, sınıflandırır), ve hiçbiri metin üreten LLM (GPT/Claude gibi) değil.
+"Veri madenciliği modeli mi, LLM mi" sorusunun net cevabı: XLM-RoBERTa ve mDeBERTa derin öğrenme tabanlı dil modelleridir, ama senin projendeki rolleri veri madenciliğidir — yani metinden sınıf/örüntü çıkarma işi. Model tipi ile görev tipi farklı şeyler; burada modern dil modellerini klasik bir veri madenciliği görevi (sınıflandırma) için kullanıyorsun.
