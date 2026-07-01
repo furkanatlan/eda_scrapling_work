@@ -1,0 +1,24 @@
+# ---- Aşama 1: Veri toplama (scraping) ----
+scrapling[fetchers]>=0.3        # adaptif + stealth scraping (StealthyFetcher)
+requests>=2.31                  # Google Places API adapteri için
+
+# ---- Aşama 2: Dil tespiti ----
+lingua-language-detector>=2.0   # kısa metinlerde yüksek isabetli dil tespiti
+
+# ---- Aşama 3 & 4: Duygu + konu (transformer) ----
+transformers>=4.40
+torch>=2.2                      # GPU'n varsa CUDA'lı sürümü kur (pytorch.org)
+sentencepiece>=0.2              # XLM-R / mDeBERTa tokenizer'ı için gerekli
+
+# ---- Aşama 4: Opsiyonel çeviri ----
+deep-translator>=1.11           # bg/ro -> tr çeviri (ENABLE_TRANSLATION)
+
+# ---- Aşama 5: Karar destek paneli ----
+streamlit>=1.33
+plotly>=5.20
+
+# ---- Ortak ----
+pandas>=2.1
+
+# NOT: scrapling kurulduktan SONRA tarayıcıları indirmek için şunu çalıştır:
+#   scrapling install
