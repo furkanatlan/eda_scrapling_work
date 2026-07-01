@@ -94,16 +94,16 @@ class ScraplingGenericAdapter:
         self.sel = source_cfg["selectors"]
 
     def _extract_field(self, review_el, selector: str) -> str:
-        """Bir yorum elementinden tek bir alanı güvenli şekilde çıkarır."""
+        """
+        Bir yorum elementinden tek bir alanı güvenli şekilde çıkarır.
+        Scrapling 0.4.x'te 'css_first' YOKTUR; css(...).get() kullanılır.
+        Selektör ::text veya ::attr(...) içermeli (config'te öyle tanımlı).
+        """
         if not selector:
             return ""
         try:
-            node = review_el.css_first(selector)
-            if node is None:
-                return ""
-            # ::text / ::attr(...) zaten string döndürür; değilse metnini al
-            val = node if isinstance(node, str) else node.get_all_text(strip=True)
-            return clean_text(val)
+            val = review_el.css(selector).get()   # ilk eşleşmenin metni/attr değeri
+            return clean_text(val) if val else ""
         except Exception:
             return ""
 
@@ -139,10 +139,12 @@ class ScraplingGenericAdapter:
                     log.error("[%s] Sayfa çekilemedi (%s). Duruyorum.", self.name, e)
                     break
 
-                # auto_save=True ilk çalıştırmada selektör yolunu önbelleğe kaydeder;
-                # sonraki çalıştırmalarda adaptive=True ile site değişse bile bulunur.
-                containers = page.css(self.sel["review_container"],
-                                      auto_save=True, adaptive=True)
+                # auto_save=True ilk çalıştırmada selektör yolunu önbelleğe kaydeder.
+                # Selektör tutmazsa (site tasarımı değişmişse) adaptive=True ile
+                # elementi benzerlik algoritmasıyla yeniden bulmayı dener.
+                containers = page.css(self.sel["review_container"], auto_save=True)
+                if not containers:
+                    containers = page.css(self.sel["review_container"], adaptive=True)
                 if not containers:
                     log.info("[%s] Sayfa %d'de yorum bulunamadı, bitiriyorum.", self.name, page_no)
                     break
